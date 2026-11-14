@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- PHP 8.4 supported (Magento 2.4.8).
+
 ## 0.1.0
 
 First release.

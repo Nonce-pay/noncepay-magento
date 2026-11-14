@@ -10,7 +10,7 @@ NoncePay confirms the payment with a signed callback.
 ## Requirements
 
 - Magento Open Source or Adobe Commerce 2.4.6 or later
-- PHP 8.1, 8.2 or 8.3 with the `curl`, `json`, `mbstring` and `openssl` extensions (`bcmath` is used when present)
+- PHP 8.1 to 8.4 with the `curl`, `json`, `mbstring` and `openssl` extensions (`bcmath` is used when present)
 - Your store reachable over the internet, so NoncePay can call `https://your-store/noncepay/payment/callback/`
 - Orders in a currency NoncePay prices: USD, EUR, GBP, CAD, AUD, CHF, JPY, BRL, INR and about thirty others
 

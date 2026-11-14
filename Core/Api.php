@@ -9,7 +9,7 @@ namespace NoncePay\Payment\Core;
  */
 class Api
 {
-    public const VERSION = '0.1.0';
+    public const VERSION = '0.1.1';
 
     /** @var string */
     private string $base;
