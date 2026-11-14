@@ -4,7 +4,7 @@
         <column xsi:type="int" name="entity_id" unsigned="true" nullable="false" identity="true" comment="Entity ID"/>
         <column xsi:type="int" name="order_id" unsigned="true" nullable="false" comment="Sales order ID"/>
         <column xsi:type="varchar" name="link_id" length="64" nullable="false" comment="NoncePay link ID"/>
-        <column xsi:type="varchar" name="payment_url" length="2048" nullable="false" comment="Hosted payment page"/>
+        <column xsi:type="varchar" name="payment_url" length="255" nullable="false" comment="Hosted payment page"/>
         <column xsi:type="varchar" name="success_token" length="128" nullable="false" comment="Secret returned on the paid redirect"/>
         <column xsi:type="varchar" name="amount" length="80" nullable="false" comment="Link amount, exact decimal"/>
         <column xsi:type="varchar" name="currency" length="3" nullable="false" comment="Link currency"/>
