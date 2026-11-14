@@ -1,0 +1,30 @@
+<?php
+/**
+ * The page a customer sees back from the payment page until the signed callback captures the order.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ * @var \Magento\Framework\View\Helper\SecureHtmlRenderer $secureRenderer
+ */
+$orderNumber = (string) $block->getData('order_number');
+$refreshUrl = (string) $block->getData('refresh_url');
+?>
+<div class="noncepay-confirming">
+    <div class="message info">
+        <div><?= $escaper->escapeHtml(
+            __('Your payment for order #%1 was received and is being confirmed.', $orderNumber)
+        ) ?></div>
+    </div>
+    <p><?= $escaper->escapeHtml(__(
+        'This page updates by itself. You can also close it: '
+        . 'your order is updated automatically once the payment is confirmed.'
+    )) ?></p>
+</div>
+<?php if ($refreshUrl !== ''): ?>
+    <?= /* @noEscape */ $secureRenderer->renderTag(
+        'script',
+        [],
+        'setTimeout(function () { window.location.replace("' . $escaper->escapeJs($refreshUrl) . '"); }, 15000);',
+        false
+    ) ?>
+<?php endif; ?>

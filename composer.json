@@ -1,0 +1,30 @@
+{
+    "name": "noncepay/module-payment",
+    "description": "NoncePay crypto payments for Magento 2 and Adobe Commerce: USDT, USDC, BTC, ETH, SOL and more, forwarded to your own wallets",
+    "type": "magento2-module",
+    "license": "MIT",
+    "keywords": ["magento", "magento2", "adobe-commerce", "payment", "crypto", "usdt", "bitcoin", "non-custodial", "noncepay"],
+    "homepage": "https://noncepay.app/docs/guides/magento",
+    "support": {
+        "source": "https://github.com/Nonce-pay/noncepay-magento",
+        "issues": "https://github.com/Nonce-pay/noncepay-magento/issues"
+    },
+    "require": {
+        "php": "~8.1.0||~8.2.0||~8.3.0",
+        "ext-json": "*",
+        "ext-mbstring": "*",
+        "ext-openssl": "*",
+        "magento/framework": "^103.0.6",
+        "magento/module-checkout": "^100.4.6",
+        "magento/module-payment": "^100.4.6",
+        "magento/module-quote": "^101.2.6",
+        "magento/module-sales": "^103.0.6",
+        "magento/module-store": "^101.1.6"
+    },
+    "autoload": {
+        "files": ["registration.php"],
+        "psr-4": {
+            "NoncePay\\Payment\\": ""
+        }
+    }
+}

@@ -1,0 +1,102 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <section id="payment">
+            <group id="noncepay" translate="label comment" type="text" sortOrder="100" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>NoncePay (crypto)</label>
+                <comment><![CDATA[Accept USDT, USDC, Bitcoin, Ethereum, Solana and more, forwarded to your own wallets. No account, no API key. <a href="https://noncepay.app/docs/guides/magento" target="_blank" rel="noopener">Guide</a>]]></comment>
+                <field id="active" translate="label" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="0">
+                    <label>Enabled</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <config_path>payment/noncepay/active</config_path>
+                </field>
+                <field id="title" translate="label" type="text" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Title</label>
+                    <config_path>payment/noncepay/title</config_path>
+                </field>
+                <field id="address_evm" translate="label comment" type="text" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="0">
+                    <label>EVM wallet</label>
+                    <comment><![CDATA[One 0x address for the Ethereum, BNB Smart Chain, Polygon, Base, Arbitrum, Optimism and Avalanche coins. Every wallet accepts the split syntax 0.7@addressA|0.3@addressB.]]></comment>
+                    <backend_model>NoncePay\Payment\Model\Config\Backend\Validated</backend_model>
+                    <config_path>payment/noncepay/address_evm</config_path>
+                </field>
+                <field id="address_tron" translate="label" type="text" sortOrder="31" showInDefault="1" showInWebsite="1" showInStore="0">
+                    <label>Tron wallet</label>
+                    <backend_model>NoncePay\Payment\Model\Config\Backend\Validated</backend_model>
+                    <config_path>payment/noncepay/address_tron</config_path>
+                </field>
+                <field id="address_btc" translate="label" type="text" sortOrder="32" showInDefault="1" showInWebsite="1" showInStore="0">
+                    <label>Bitcoin wallet</label>
+                    <backend_model>NoncePay\Payment\Model\Config\Backend\Validated</backend_model>
+                    <config_path>payment/noncepay/address_btc</config_path>
+                </field>
+                <field id="address_ltc" translate="label" type="text" sortOrder="33" showInDefault="1" showInWebsite="1" showInStore="0">
+                    <label>Litecoin wallet</label>
+                    <backend_model>NoncePay\Payment\Model\Config\Backend\Validated</backend_model>
+                    <config_path>payment/noncepay/address_ltc</config_path>
+                </field>
+                <field id="address_bch" translate="label" type="text" sortOrder="34" showInDefault="1" showInWebsite="1" showInStore="0">
+                    <label>Bitcoin Cash wallet</label>
+                    <backend_model>NoncePay\Payment\Model\Config\Backend\Validated</backend_model>
+                    <config_path>payment/noncepay/address_bch</config_path>
+                </field>
+                <field id="address_doge" translate="label" type="text" sortOrder="35" showInDefault="1" showInWebsite="1" showInStore="0">
+                    <label>Dogecoin wallet</label>
+                    <backend_model>NoncePay\Payment\Model\Config\Backend\Validated</backend_model>
+                    <config_path>payment/noncepay/address_doge</config_path>
+                </field>
+                <field id="address_sol" translate="label comment" type="text" sortOrder="36" showInDefault="1" showInWebsite="1" showInStore="0">
+                    <label>Solana wallet</label>
+                    <comment><![CDATA[A family without a wallet is not offered. Enter at least one wallet.]]></comment>
+                    <backend_model>NoncePay\Payment\Model\Config\Backend\Validated</backend_model>
+                    <config_path>payment/noncepay/address_sol</config_path>
+                </field>
+                <field id="coins" translate="label comment" type="text" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="0">
+                    <label>Coins offered</label>
+                    <comment><![CDATA[Optional comma-separated tickers such as trc20/usdt,bep20/usdt,btc. Empty offers every coin of your wallets.]]></comment>
+                    <backend_model>NoncePay\Payment\Model\Config\Backend\Validated</backend_model>
+                    <config_path>payment/noncepay/coins</config_path>
+                </field>
+                <field id="merchant_name" translate="label comment" type="text" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Merchant name</label>
+                    <comment><![CDATA[Shown on the payment page, 64 characters max. Empty uses the store name of Stores &gt; Configuration &gt; General &gt; Store Information.]]></comment>
+                    <config_path>payment/noncepay/merchant_name</config_path>
+                </field>
+                <field id="logo_url" translate="label comment" type="text" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="0">
+                    <label>Logo URL</label>
+                    <comment><![CDATA[Optional https image shown beside your name on the payment page, at most 40 px tall.]]></comment>
+                    <backend_model>NoncePay\Payment\Model\Config\Backend\Validated</backend_model>
+                    <config_path>payment/noncepay/logo_url</config_path>
+                </field>
+                <field id="tolerance" translate="label comment" type="text" sortOrder="70" showInDefault="1" showInWebsite="1" showInStore="0" canRestore="1">
+                    <label>Underpayment tolerance (%)</label>
+                    <comment><![CDATA[0 to 1. With 0.5, an order of 100 counts as paid from 99.50, which covers exchange withdrawal fees.]]></comment>
+                    <backend_model>NoncePay\Payment\Model\Config\Backend\Validated</backend_model>
+                    <config_path>payment/noncepay/tolerance</config_path>
+                </field>
+                <field id="api_base" translate="label comment" type="text" sortOrder="80" showInDefault="1" showInWebsite="1" showInStore="0" canRestore="1">
+                    <label>API base URL</label>
+                    <comment><![CDATA[Change only to test against another NoncePay instance.]]></comment>
+                    <backend_model>NoncePay\Payment\Model\Config\Backend\Validated</backend_model>
+                    <config_path>payment/noncepay/api_base</config_path>
+                </field>
+                <field id="test_mode" translate="label comment" type="select" sortOrder="90" showInDefault="1" showInWebsite="1" showInStore="0" canRestore="1">
+                    <label>Test mode</label>
+                    <comment><![CDATA[Allows an http API base URL (a local or testnet instance).]]></comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <config_path>payment/noncepay/test_mode</config_path>
+                </field>
+                <field id="debug" translate="label comment" type="select" sortOrder="100" showInDefault="1" showInWebsite="1" showInStore="0" canRestore="1">
+                    <label>Debug log</label>
+                    <comment><![CDATA[Logs API calls and every callback to var/log/noncepay.log. Problems are always logged.]]></comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <config_path>payment/noncepay/debug</config_path>
+                </field>
+                <field id="sort_order" translate="label" type="text" sortOrder="110" showInDefault="1" showInWebsite="1" showInStore="0" canRestore="1">
+                    <label>Sort Order</label>
+                    <config_path>payment/noncepay/sort_order</config_path>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

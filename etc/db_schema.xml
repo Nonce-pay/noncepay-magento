@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="noncepay_payment_link" resource="default" engine="innodb" comment="NoncePay payment links per order">
+        <column xsi:type="int" name="entity_id" unsigned="true" nullable="false" identity="true" comment="Entity ID"/>
+        <column xsi:type="int" name="order_id" unsigned="true" nullable="false" comment="Sales order ID"/>
+        <column xsi:type="varchar" name="link_id" length="64" nullable="false" comment="NoncePay link ID"/>
+        <column xsi:type="varchar" name="payment_url" length="2048" nullable="false" comment="Hosted payment page"/>
+        <column xsi:type="varchar" name="success_token" length="128" nullable="false" comment="Secret returned on the paid redirect"/>
+        <column xsi:type="varchar" name="amount" length="80" nullable="false" comment="Link amount, exact decimal"/>
+        <column xsi:type="varchar" name="currency" length="3" nullable="false" comment="Link currency"/>
+        <column xsi:type="varchar" name="tolerance" length="16" nullable="false" default="0" comment="Underpayment tolerance, percent"/>
+        <column xsi:type="int" name="expires_at" unsigned="true" nullable="false" comment="Link expiry, epoch seconds"/>
+        <column xsi:type="varchar" name="status" length="16" nullable="false" default="open" comment="open or paid"/>
+        <column xsi:type="varchar" name="paid_amount" length="80" nullable="true" comment="Fiat amount reported paid"/>
+        <column xsi:type="int" name="created_at" unsigned="true" nullable="false" comment="Created, epoch seconds"/>
+        <column xsi:type="int" name="paid_at" unsigned="true" nullable="true" comment="Paid callback handled, epoch seconds"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entity_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="NONCEPAY_PAYMENT_LINK_LINK_ID">
+            <column name="link_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="NONCEPAY_PAYMENT_LINK_ORDER_ID_SALES_ORDER_ENTITY_ID"
+                    table="noncepay_payment_link" column="order_id" referenceTable="sales_order"
+                    referenceColumn="entity_id" onDelete="CASCADE"/>
+        <index referenceId="NONCEPAY_PAYMENT_LINK_ORDER_ID_STATUS" indexType="btree">
+            <column name="order_id"/>
+            <column name="status"/>
+        </index>
+    </table>
+</schema>

@@ -1,0 +1,57 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <virtualType name="NoncePayFacade" type="Magento\Payment\Model\Method\Adapter">
+        <arguments>
+            <argument name="code" xsi:type="const">NoncePay\Payment\Model\Config::CODE</argument>
+            <argument name="formBlockType" xsi:type="string">Magento\Payment\Block\Form</argument>
+            <argument name="infoBlockType" xsi:type="string">Magento\Payment\Block\Info</argument>
+            <argument name="valueHandlerPool" xsi:type="object">NoncePayValueHandlerPool</argument>
+            <argument name="commandPool" xsi:type="object">NoncePayCommandPool</argument>
+        </arguments>
+    </virtualType>
+
+    <virtualType name="NoncePayGatewayConfig" type="Magento\Payment\Gateway\Config\Config">
+        <arguments>
+            <argument name="methodCode" xsi:type="const">NoncePay\Payment\Model\Config::CODE</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="NoncePayConfigValueHandler" type="Magento\Payment\Gateway\Config\ConfigValueHandler">
+        <arguments>
+            <argument name="configInterface" xsi:type="object">NoncePayGatewayConfig</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="NoncePayValueHandlerPool" type="Magento\Payment\Gateway\Config\ValueHandlerPool">
+        <arguments>
+            <argument name="handlers" xsi:type="array">
+                <item name="default" xsi:type="string">NoncePayConfigValueHandler</item>
+            </argument>
+        </arguments>
+    </virtualType>
+
+    <virtualType name="NoncePayCommandPool" type="Magento\Payment\Gateway\Command\CommandPool">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="initialize" xsi:type="string">NoncePay\Payment\Gateway\Command\InitializeCommand</item>
+            </argument>
+        </arguments>
+    </virtualType>
+
+    <virtualType name="NoncePayLogHandler" type="Magento\Framework\Logger\Handler\Base">
+        <arguments>
+            <argument name="fileName" xsi:type="string">/var/log/noncepay.log</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="NoncePayLogger" type="Magento\Framework\Logger\Monolog">
+        <arguments>
+            <argument name="name" xsi:type="string">noncepay</argument>
+            <argument name="handlers" xsi:type="array">
+                <item name="file" xsi:type="object">NoncePayLogHandler</item>
+            </argument>
+        </arguments>
+    </virtualType>
+    <type name="NoncePay\Payment\Model\Log">
+        <arguments>
+            <argument name="logger" xsi:type="object">NoncePayLogger</argument>
+        </arguments>
+    </type>
+</config>

@@ -1,0 +1,27 @@
+{
+    "noncepay_payment_link": {
+        "column": {
+            "entity_id": true,
+            "order_id": true,
+            "link_id": true,
+            "payment_url": true,
+            "success_token": true,
+            "amount": true,
+            "currency": true,
+            "tolerance": true,
+            "expires_at": true,
+            "status": true,
+            "paid_amount": true,
+            "created_at": true,
+            "paid_at": true
+        },
+        "index": {
+            "NONCEPAY_PAYMENT_LINK_ORDER_ID_STATUS": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "NONCEPAY_PAYMENT_LINK_LINK_ID": true,
+            "NONCEPAY_PAYMENT_LINK_ORDER_ID_SALES_ORDER_ENTITY_ID": true
+        }
+    }
+}
