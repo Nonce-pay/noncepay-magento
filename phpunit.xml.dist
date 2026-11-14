@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit bootstrap="dev/vendor/autoload.php" colors="true" failOnWarning="true" failOnRisky="true" cacheDirectory="dev/.phpunit.cache">
+    <testsuites>
+        <testsuite name="noncepay">
+            <directory>Test/Unit</directory>
+        </testsuite>
+    </testsuites>
+</phpunit>
