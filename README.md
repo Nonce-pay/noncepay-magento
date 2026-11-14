@@ -19,7 +19,6 @@ NoncePay confirms the payment with a signed callback.
 ### With Composer (recommended)
 
 ```bash
-composer config repositories.noncepay vcs https://github.com/Nonce-pay/noncepay-magento
 composer require noncepay/module-payment
 bin/magento module:enable NoncePay_Payment
 bin/magento setup:upgrade
