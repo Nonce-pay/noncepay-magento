@@ -19,9 +19,14 @@ class Validated extends Value
     public function beforeSave()
     {
         $field = (string) $this->getData('field');
+        $testMode = $this->getFieldsetDataValue('test_mode') ?? $this->_config->getValue(
+            'payment/noncepay/test_mode',
+            $this->getScope() ?: 'default',
+            $this->getScopeCode()
+        );
         $errors = Settings::fromParams([
             $field => (string) $this->getValue(),
-            'test_mode' => (string) $this->getFieldsetDataValue('test_mode'),
+            'test_mode' => (string) $testMode,
         ])->errors;
         if (isset($errors[$field])) {
             // phpcs:ignore Magento2.Translation.ConstantUsage -- the messages are the literals of Core\Settings.
