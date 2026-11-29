@@ -69,7 +69,7 @@ The method is hidden at checkout while no wallet is set or when the cart currenc
    redirects to its payment page. A reload reuses the same link. If the link cannot be created (NoncePay unreachable,
    a wallet refused), the order is cancelled, the cart is restored and the customer can pick another method.
 3. The customer picks a coin and pays. Each payment is forwarded to your wallet as soon as it confirms, minus the
-   NoncePay fee (1.25%, lower with volume) and the network cost.
+   NoncePay fee (1%, lower with volume) and the network cost.
 4. Once the confirmed payments cover the order, NoncePay sends a signed callback to `noncepay/payment/callback`. The
    module verifies its `x-ca-signature` (RSA-SHA256) against the NoncePay public key (fetched from `/pubkey/` and
    cached), checks the link and the amount against what it stored, then registers the capture: an invoice is created
