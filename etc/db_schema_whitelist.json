@@ -16,7 +16,8 @@
             "paid_at": true
         },
         "index": {
-            "NONCEPAY_PAYMENT_LINK_ORDER_ID_STATUS": true
+            "NONCEPAY_PAYMENT_LINK_ORDER_ID_STATUS": true,
+            "NONCEPAY_PAYMENT_LINK_SUCCESS_TOKEN": true
         },
         "constraint": {
             "PRIMARY": true,

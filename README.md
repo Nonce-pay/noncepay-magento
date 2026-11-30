@@ -64,23 +64,29 @@ The method is hidden at checkout while no wallet is set or when the cart currenc
 
 1. The customer picks **Pay with crypto** and places the order. The order is created in **Pending Payment**, without
    the order confirmation email.
-2. The browser goes to `noncepay/payment/redirect`, which creates a NoncePay
-   [payment link](https://noncepay.app/docs/guides/payment-links/) for the order grand total in the order currency, and
-   redirects to its payment page. A reload reuses the same link. If the link cannot be created (NoncePay unreachable,
-   a wallet refused), the order is cancelled, the cart is restored and the customer can pick another method.
+2. The browser goes to `noncepay/payment/redirect`, which creates a NoncePay checkout (API v2
+   `POST /v2/checkouts`, a hosted [payment link](https://noncepay.app/docs/guides/payment-links/)) for the order grand
+   total in the order currency, and redirects to its payment page. A reload reuses the same checkout. If it cannot be
+   created (NoncePay unreachable, a wallet refused), the order is cancelled, the cart is restored and the customer can
+   pick another method.
 3. The customer picks a coin and pays. Each payment is forwarded to your wallet as soon as it confirms, minus the
    NoncePay fee (1%, lower with volume) and the network cost.
-4. Once the confirmed payments cover the order, NoncePay sends a signed callback to `noncepay/payment/callback`. The
-   module verifies its `x-ca-signature` (RSA-SHA256) against the NoncePay public key (fetched from `/pubkey/` and
-   cached), checks the link and the amount against what it stored, then registers the capture: an invoice is created
-   with the link id as transaction id, the order moves to **Processing** and the order email is sent. A repeated
-   callback is recognised by that transaction id and captured once.
-5. The payment page sends the customer to `noncepay/payment/return`. It shows the checkout success page once the
-   order is captured; until then, a page that says the payment is being confirmed and refreshes itself. The order is
-   never marked paid from this redirect, only from the signed callback.
+4. Once the confirmed payments cover the order, NoncePay sends a signed `checkout.paid` event to
+   `noncepay/payment/callback`. The module verifies its `NoncePay-Signature` (RSA-SHA256 over the timestamp and the
+   raw body, refused when more than 5 minutes old) against the NoncePay public key (fetched from `/v2/public-key` and
+   cached), checks the checkout and the amount against what it stored, then registers the capture: an invoice is
+   created with the checkout id (`chk_…`) as transaction id, the order moves to **Processing** and the order email is
+   sent. A repeated event is recognised by that transaction id and captured once.
+5. The payment page sends the customer to `noncepay/payment/return`, which finds the order by its success token. It
+   shows the checkout success page once the order is captured; until then, a page that says the payment is being
+   confirmed and refreshes itself. The order is never marked paid from this redirect, only from the signed event.
 
-Per-deposit callbacks are answered `*ok*` and only logged. Every capture and every payment that needs a look is
-written as a comment in the order history.
+Payment events (`payment.detected`, `payment.forwarded`, `payment.below_minimum`) and `checkout.expired` are
+acknowledged and only logged. Every capture and every payment that needs a look is written as a comment in the order
+history.
+
+Orders placed with a version before 0.2.0 keep their v1 payment link: its callbacks, signed with `x-ca-signature`,
+still reach the same URL and are verified and captured as before (the link id as transaction id), answered `*ok*`.
 
 ## Amounts
 
@@ -101,7 +107,9 @@ longer than seven days. Keep the lifetime at two hours or more.
 cancelled order with the link and transaction ids, so you can refund from your wallet or create a new order.
 
 **The callback is rejected with "Bad signature".** Check that nothing in front of Magento (a WAF, a proxy) rewrites
-the request body or strips the `x-ca-signature` header, and that the server can reach `api.noncepay.app`.
+the request body or strips the `NoncePay-Signature` (or, for orders placed before 0.2.0, `x-ca-signature`) header,
+that the server clock is on time (events older than 5 minutes are refused), and that the server can reach
+`api.noncepay.app`.
 
 **Can I take crypto orders from the admin?** No: the customer has to pay on the NoncePay page, so the method is only
 offered at the storefront checkout.
@@ -129,7 +137,7 @@ in-memory fakes of the store and the NoncePay API, with a test RSA key in `Test/
 
 - [NoncePay](https://noncepay.app/) and its [documentation](https://noncepay.app/docs/)
 - [Magento guide](https://noncepay.app/docs/guides/magento/), [payment links](https://noncepay.app/docs/guides/payment-links/)
-  and [callbacks](https://noncepay.app/docs/callbacks/)
+  and [API v2](https://noncepay.app/docs/v2/)
 
 ## License
 

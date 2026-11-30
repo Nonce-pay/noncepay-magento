@@ -62,6 +62,20 @@ class LinkStore implements StoreInterface
     /**
      * @inheritdoc
      */
+    public function findLinkByToken(string $token): ?array
+    {
+        $connection = $this->resource->getConnection();
+        $select = $connection->select()
+            ->from($this->resource->getTableName(self::TABLE))
+            ->where('success_token = ?', $token)
+            ->limit(1);
+        $row = $connection->fetchRow($select);
+        return $row ?: null;
+    }
+
+    /**
+     * @inheritdoc
+     */
     public function insertLink(array $row): void
     {
         $this->resource->getConnection()->insert($this->resource->getTableName(self::TABLE), $row);

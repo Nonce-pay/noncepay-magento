@@ -13,6 +13,7 @@ final class PublicKeyTest extends TestCase
 {
     private string $served = '';
     private int $fetches = 0;
+    private string $url = '';
     private bool $down = false;
     private int $now = 1700000000;
 
@@ -30,9 +31,10 @@ final class PublicKeyTest extends TestCase
 
     private function key(MemoryStore $store): PublicKey
     {
-        $api = new Api('https://api.test', function (): array {
+        $api = new Api('https://api.test', function (string $url): array {
+            $this->url = $url;
             $this->fetches++;
-            return $this->down ? [0, 'timeout'] : [200, json_encode(['status' => 'success', 'pubkey' => $this->served])];
+            return $this->down ? [0, 'timeout'] : [200, json_encode(['object' => 'public_key', 'pem' => $this->served])];
         });
         return new PublicKey($api, $store, fn () => $this->now);
     }
@@ -47,6 +49,7 @@ final class PublicKeyTest extends TestCase
         $this->assertFalse($key->verify($body, ''));
         $this->assertFalse($key->verify($body, 'not base64!'));
         $this->assertSame(1, $this->fetches);
+        $this->assertSame('https://api.test/v2/public-key', $this->url);
     }
 
     public function testRefetchesARotatedKeyAtMostOnceAnHour(): void

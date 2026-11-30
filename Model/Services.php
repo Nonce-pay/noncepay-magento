@@ -70,6 +70,7 @@ class Services
         $total = $order->getGrandTotal();
         return [
             'id' => $orderId,
+            'increment_id' => (string) $order->getIncrementId(),
             // A freshly computed total can be a float; four decimals is the precision of the sales tables.
             'total' => is_float($total) ? sprintf('%.4F', $total) : (string) $total,
             'currency' => (string) $order->getOrderCurrencyCode(),

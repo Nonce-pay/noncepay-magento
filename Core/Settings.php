@@ -26,7 +26,7 @@ class Settings
 
     /** @var array<string,string> family => wallet */
     public array $wallets = [];
-    /** @var string Comma-separated ticker paths, empty for every coin of the wallets given */
+    /** @var string Comma-separated v1 ticker paths (Assets::BY_TICKER), empty for every coin of the wallets given */
     public string $coins = '';
     /** @var string */
     public string $merchantName = '';
@@ -72,7 +72,7 @@ class Settings
         }
 
         $coins = strtolower((string) preg_replace('/\s+/', '', (string) ($params['coins'] ?? '')));
-        if ($coins !== '' && !preg_match('/^[a-z0-9]+(\/[a-z0-9.]+)?(,[a-z0-9]+(\/[a-z0-9.]+)?)*$/', $coins)) {
+        if (Assets::fromCoins($coins) === null) {
             $s->errors['coins'] = 'Coins must be a comma-separated list of tickers such as trc20/usdt,bep20/usdt.';
         } else {
             $s->coins = $coins;

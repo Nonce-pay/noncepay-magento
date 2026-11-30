@@ -56,7 +56,7 @@ final class CallbackTest extends TestCase
 
     private function handle(string $body, ?string $signature = null, array $query = ['order_id' => '42']): array
     {
-        $api = new Api('https://api.test', fn () => [200, json_encode(['status' => 'success', 'pubkey' => PublicKeyTest::pem()])]);
+        $api = new Api('https://api.test', fn () => [200, json_encode(['object' => 'public_key', 'pem' => PublicKeyTest::pem()])]);
         $callback = new Callback($this->store, $this->shop, new PublicKey($api, $this->store), 1700000100);
         return $callback->handle($body, $signature ?? PublicKeyTest::sign($body), $query);
     }
