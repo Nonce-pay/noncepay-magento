@@ -34,6 +34,16 @@ final class MemoryStore implements StoreInterface
         return null;
     }
 
+    public function findLinkByToken(string $token): ?array
+    {
+        foreach ($this->links as $row) {
+            if ($row['success_token'] === $token) {
+                return $row;
+            }
+        }
+        return null;
+    }
+
     public function insertLink(array $row): void
     {
         $this->links[] = $row;

@@ -5,15 +5,22 @@ declare(strict_types=1);
 namespace NoncePay\Payment\Core;
 
 /**
- * The signed NoncePay callback. Links are created with json=1, so the signature covers the raw body.
+ * The signed NoncePay notifications of an order's link.
  *
- * Answers *ok* (HTTP 200) to every signed notification it has handled or can never handle, so NoncePay
- * stops retrying; anything else (bad signature, busy, an error) is retried by NoncePay.
+ * API v2 checkouts send events signed over "<t>.<raw body>" (NoncePay-Signature). v1 links, those of orders
+ * placed before 0.2.0, keep sending CryptAPI-style callbacks signed over the raw body (x-ca-signature).
+ * Answers HTTP 200 to every signed notification it has handled or can never handle, so NoncePay stops
+ * retrying; anything else (bad signature, busy, an error) is retried by NoncePay.
  */
 class Callback
 {
     public const OK = [200, '*ok*'];
     public const PAYABLE_STATES = ['pending_payment', 'new'];
+    // An event signed longer ago than this is refused, so a captured delivery cannot be replayed later.
+    public const MAX_EVENT_AGE = 300;
+    public const EVENTS = [
+        'payment.detected', 'payment.forwarded', 'payment.below_minimum', 'checkout.paid', 'checkout.expired',
+    ];
 
     /**
      * @param StoreInterface $store
@@ -30,7 +37,67 @@ class Callback
     }
 
     /**
-     * Handle one callback request.
+     * Handle one API v2 event.
+     *
+     * @param string $body
+     * @param string $signature The NoncePay-Signature header, t=<unix>,v1=<base64>.
+     * @param array $query
+     * @return array{0:int,1:string} HTTP status and body.
+     */
+    public function handleEvent(string $body, string $signature, array $query): array
+    {
+        $problem = $this->signatureProblem($body, $signature);
+        if ($problem !== null) {
+            $this->shop->log('Invalid signature', ['query' => self::scalars($query), 'signature' => $problem], true);
+            return [401, 'Bad signature'];
+        }
+
+        $event = json_decode($body, true);
+        if (!is_array($event) || !is_array($event['data'] ?? null)) {
+            $this->shop->log(
+                'Unreadable event',
+                ['query' => self::scalars($query), 'body' => substr($body, 0, 500)],
+                true
+            );
+            return self::OK;
+        }
+        $type = (string) ($event['type'] ?? '');
+        $data = self::scalars($event['data']);
+        $log = array_merge(['event' => (string) ($event['id'] ?? ''), 'type' => $type], $data);
+
+        if (!in_array($type, self::EVENTS, true)) {
+            $this->shop->log('Unknown event type, ignored', $log);
+            return self::OK;
+        }
+        $checkoutId = strpos($type, 'checkout.') === 0 ? ($data['id'] ?? '') : ($data['checkout_id'] ?? '');
+        $row = preg_match(Api::CHECKOUT_ID, $checkoutId) ? $this->store->findLink($checkoutId) : null;
+        if ($row === null) {
+            $this->shop->log('Unknown checkout, refused', $log, true);
+            return [400, 'Unknown checkout'];
+        }
+        if ($type !== 'checkout.paid') {
+            // The order is paid on checkout.paid only; payments and expiry are logged.
+            $this->shop->log('Event ' . $type, $log, $type === 'payment.below_minimum');
+            return self::OK;
+        }
+        if (($data['status'] ?? '') !== 'paid') {
+            $this->shop->log('Checkout not paid, ignored', $log, true);
+            return self::OK;
+        }
+        if ($row['status'] === 'paid') {
+            $this->shop->log('Duplicate, already handled', $log);
+            return self::OK;
+        }
+
+        $fields = array_merge($log, [
+            'value' => $data['amount'] ?? '',
+            'paid_amount_fiat' => $data['amount_paid'] ?? '',
+        ]);
+        return $this->locked($row, $fields);
+    }
+
+    /**
+     * Handle one v1 callback request.
      *
      * @param string $body
      * @param string $signature
@@ -70,6 +137,39 @@ class Callback
             return self::OK;
         }
 
+        return $this->locked($row, $fields);
+    }
+
+    /**
+     * Why an event signature is refused (missing, malformed, stale, invalid), null when it is good.
+     *
+     * @param string $body
+     * @param string $signature
+     * @return string|null
+     */
+    private function signatureProblem(string $body, string $signature): ?string
+    {
+        if ($signature === '') {
+            return 'missing';
+        }
+        if (!preg_match('/^t=(\d{1,12}),v1=([A-Za-z0-9+\/]+={0,2})$/', $signature, $parts)) {
+            return 'malformed';
+        }
+        if (abs($this->now - (int) $parts[1]) > self::MAX_EVENT_AGE) {
+            return 'stale';
+        }
+        return $this->key->verify($parts[1] . '.' . $body, $parts[2]) ? null : 'invalid';
+    }
+
+    /**
+     * Settle a paid link under the order lock.
+     *
+     * @param array $row
+     * @param array $fields
+     * @return array{0:int,1:string}
+     */
+    private function locked(array $row, array $fields): array
+    {
         $orderId = (int) $row['order_id'];
         $lock = 'noncepay_order_' . $orderId;
         if (!$this->shop->lock($lock)) {
@@ -147,7 +247,10 @@ class Callback
             return self::OK;
         }
 
-        $note = [[
+        $note = [preg_match(Api::CHECKOUT_ID, $linkId) ? [
+            'NoncePay: checkout %1 paid, %2 %3 received.',
+            [$linkId, $paid, $currency],
+        ] : [
             'NoncePay: payment link %1 paid, %2 %3 received in %4 (transactions %5).',
             [$linkId, $paid, $currency, $fields['paid_coin'] ?? '', $fields['txids'] ?? ''],
         ]];

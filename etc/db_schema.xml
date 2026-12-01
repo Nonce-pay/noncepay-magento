@@ -27,5 +27,8 @@
             <column name="order_id"/>
             <column name="status"/>
         </index>
+        <index referenceId="NONCEPAY_PAYMENT_LINK_SUCCESS_TOKEN" indexType="btree">
+            <column name="success_token"/>
+        </index>
     </table>
 </schema>

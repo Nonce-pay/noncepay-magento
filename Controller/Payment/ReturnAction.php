@@ -17,7 +17,8 @@ use NoncePay\Payment\Model\Services;
 use NoncePay\Payment\Model\Shop;
 
 /**
- * Where the payment page sends the customer once the link is paid (noncepay/payment/return).
+ * Where the payment page sends the customer once the link is paid (noncepay/payment/return), with
+ * link_id, success_token and, for a v2 checkout, checkout_id: the link is found by its success token.
  *
  * Shows the success page only once the signed callback captured the order; until then a page that
  * says the payment is being confirmed and reloads itself. This redirect never marks anything paid.
@@ -53,9 +54,8 @@ class ReturnAction implements HttpGetActionInterface
      */
     public function execute()
     {
-        $linkId = (string) $this->request->getParam('link_id');
         $token = (string) $this->request->getParam('success_token');
-        $row = $this->services->links()->returningLink($linkId, $token);
+        $row = $this->services->links()->returningLink($token);
         if ($row === null) {
             $this->messageManager->addErrorMessage(__('We could not find this payment.'));
             /** @var RedirectResult $redirect */
@@ -64,7 +64,7 @@ class ReturnAction implements HttpGetActionInterface
         }
 
         $order = $this->orders->get((int) $row['order_id']);
-        if ($this->shop->isCaptured((int) $order->getEntityId(), $linkId)) {
+        if ($this->shop->isCaptured((int) $order->getEntityId(), (string) $row['link_id'])) {
             $this->checkoutSession->setLastQuoteId($order->getQuoteId());
             $this->checkoutSession->setLastSuccessQuoteId($order->getQuoteId());
             $this->checkoutSession->setLastOrderId($order->getEntityId());
@@ -86,7 +86,7 @@ class ReturnAction implements HttpGetActionInterface
                 $block->setData('refresh_url', $this->url->getUrl('noncepay/payment/return', [
                     '_secure' => true,
                     '_nosid' => true,
-                    '_query' => ['link_id' => $linkId, 'success_token' => $token, 'n' => $attempt + 1],
+                    '_query' => ['success_token' => $token, 'n' => $attempt + 1],
                 ]));
             }
         }

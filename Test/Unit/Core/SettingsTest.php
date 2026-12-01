@@ -41,6 +41,14 @@ final class SettingsTest extends TestCase
         $this->assertSame(['sol'], array_keys($s->wallets));
     }
 
+    public function testCoinsAreKnownV1Tickers(): void
+    {
+        $wallet = ['address_evm' => '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266'];
+        $this->assertSame('avax-c/usdc.e,eth', Settings::fromParams($wallet + ['coins' => 'avax-c/usdc.e, ETH'])->coins);
+        $this->assertSame(['coins'], array_keys(Settings::fromParams($wallet + ['coins' => 'erc20/usdt,erc20/nope'])->errors));
+        $this->assertSame(['coins'], array_keys(Settings::fromParams($wallet + ['coins' => 'usdt@tron'])->errors));
+    }
+
     public function testRequiresAWalletAndAllowsHttpOnlyInTestMode(): void
     {
         $this->assertSame(['wallets' => 'Enter at least one receiving wallet.'], Settings::fromParams(['address_doge' => ' '])->errors);

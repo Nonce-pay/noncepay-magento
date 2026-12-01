@@ -14,9 +14,10 @@ use Magento\Framework\Controller\ResultFactory;
 use NoncePay\Payment\Model\Services;
 
 /**
- * The NoncePay callback: per-deposit notifications and the signed link-paid notification.
+ * The NoncePay webhook: API v2 events (NoncePay-Signature), and the v1 callbacks (x-ca-signature) of the
+ * links of orders placed before 0.2.0.
  *
- * Exempt from the form key check: it is authenticated by its x-ca-signature instead.
+ * Exempt from the form key check: it is authenticated by its signature instead.
  */
 class Callback implements HttpPostActionInterface, CsrfAwareActionInterface
 {
@@ -37,12 +38,14 @@ class Callback implements HttpPostActionInterface, CsrfAwareActionInterface
      */
     public function execute()
     {
+        $event = $this->request->getHeader('NoncePay-Signature');
         $signature = $this->request->getHeader('x-ca-signature');
-        [$status, $body] = $this->services->callback()->handle(
-            (string) $this->request->getContent(),
-            is_string($signature) ? $signature : '',
-            (array) $this->request->getQuery()->toArray()
-        );
+        $body = (string) $this->request->getContent();
+        $query = (array) $this->request->getQuery()->toArray();
+        $callback = $this->services->callback();
+        [$status, $body] = is_string($event) && $event !== ''
+            ? $callback->handleEvent($body, $event, $query)
+            : $callback->handle($body, is_string($signature) ? $signature : '', $query);
         /** @var Raw $result */
         $result = $this->resultFactory->create(ResultFactory::TYPE_RAW);
         $result->setHttpResponseCode($status);

@@ -39,6 +39,7 @@
 "NoncePay: payment link %1 received %2 %3, short of %4 %5 beyond the tolerance. The order was left pending: check the payment in your wallet.","NoncePay : le lien de paiement %1 a reçu %2 %3, en dessous de %4 %5 au-delà de la tolérance. La commande reste en attente : vérifiez le paiement dans votre portefeuille."
 "NoncePay: payment link %1 was paid (%2 %3, transactions %4) but the order is %5. The funds are in your wallet: review the order manually.","NoncePay : le lien de paiement %1 a été payé (%2 %3, transactions %4) mais la commande est à l'état %5. Les fonds sont sur votre portefeuille : vérifiez la commande manuellement."
 "NoncePay: payment link %1 paid, %2 %3 received in %4 (transactions %5).","NoncePay : lien de paiement %1 payé, %2 %3 reçus en %4 (transactions %5)."
+"NoncePay: checkout %1 paid, %2 %3 received.","NoncePay : checkout %1 payé, %2 %3 reçus."
 "Overpaid by %1 %2.","Trop-perçu de %1 %2."
 "Underpaid by %1 %2, within the %3% tolerance.","Moins-perçu de %1 %2, dans la tolérance de %3 %."
 "Enter at least one receiving wallet.","Renseignez au moins un portefeuille de réception."

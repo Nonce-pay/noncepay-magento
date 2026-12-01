@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace NoncePay\Payment\Core;
 
 /**
- * Verifies x-ca-signature (base64 RSA-SHA256, PKCS#1 v1.5) against the NoncePay public key.
+ * Verifies a NoncePay signature (base64 RSA-SHA256, PKCS#1 v1.5): x-ca-signature over a v1 callback body,
+ * or the v1 part of NoncePay-Signature over "<t>.<body>" of a v2 event. Both use the same key.
  *
- * The key is fetched from /pubkey/ and cached; on a failed check it is fetched again
+ * The key is fetched from /v2/public-key and cached; on a failed check it is fetched again
  * (at most once an hour, with a 15-minute pause after an error), so a rotated key is picked up.
  */
 class PublicKey

@@ -7,8 +7,8 @@ namespace NoncePay\Payment\Core;
 /**
  * Persistence for the links created per order and the cached public key.
  *
- * A link row: order_id, link_id, payment_url, success_token, amount, currency, tolerance,
- * expires_at, status (open, paid), paid_amount, created_at, paid_at.
+ * A link row: order_id, link_id (a v1 link uuid, or a v2 checkout id chk_…), payment_url, success_token,
+ * amount, currency, tolerance, expires_at, status (open, paid), paid_amount, created_at, paid_at.
  */
 interface StoreInterface
 {
@@ -30,6 +30,14 @@ interface StoreInterface
      * @return array|null
      */
     public function findLink(string $linkId): ?array;
+
+    /**
+     * The link row holding this success token (compared exactly by the caller).
+     *
+     * @param string $token
+     * @return array|null
+     */
+    public function findLinkByToken(string $token): ?array;
 
     /**
      * Store a new link row.
